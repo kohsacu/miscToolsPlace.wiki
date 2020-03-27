@@ -1,4 +1,4 @@
 # Linux
 
-* [Software RAID](./Software-RAID.md)
+* [Software RAID](./Software-RAID)
 
