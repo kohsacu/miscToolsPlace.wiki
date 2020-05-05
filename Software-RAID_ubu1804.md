@@ -29,7 +29,7 @@ Codename:       bionic
   - `swap` 用として別 Device に複数(`/dev/vd{a,b}6`)設定すると RAID0 の効果が有る
 - Mount Point を `/boot` `/` `/home` に分けない場合は Multiple Device は1つ(md0 のみ)として読み替える
 
-![Software-RAID.configuration](./images/Software-RAID.configuration.drawio.png)
+![Software-RAID.configuration](./images/Operation-Manual/Ubuntu1804/Software-RAID.configuration.drawio.png)
 
 ## OS インストール時
 
@@ -37,42 +37,42 @@ Codename:       bionic
 
 **手動** を選択する。
 
-![OS-Install.Partition-Manual](./images/Software-RAID.OS-Install.Partition-Manual.png)
+![OS-Install.Partition-Manual](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-Install.Partition-Manual.png)
 
 2本の Disk のパーティションを同じ容量に切った後に **Configure softwate RAID** を選択する。  
 ※例では仮想ディスクなので問題は無いが、物理ディスクの場合は故障後に入れ替えた HDD が誤差の範囲で小さい場合を考慮して末尾に 100MB 程度の未使用領域を残す事を推奨する。
 
-![OS-Install.Partition-Disks](./images/Software-RAID.OS-Install.Partition-Disks.png)
+![OS-Install.Partition-Disks](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-Install.Partition-Disks.png)
 
 - Multiple Device の作成
 
 `/dev/vda5` と `/dev/vdb5` を選択し `/dev/md0` を作成する。
 
-![OS-Install.create-md0](./images/Software-RAID.OS-Install.create-md0.png)
+![OS-Install.create-md0](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-Install.create-md0.png)
 
 `/dev/vda7` と `/dev/vdb7` を選択し `/dev/md1` を作成する。
 
-![OS-Install.create-md1](./images/Software-RAID.OS-Install.create-md1.png)
+![OS-Install.create-md1](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-Install.create-md1.png)
 
 - Mount Point(/boot)
 
 作成した `/dev/md0` を `/boot` として割り当てる。今時は `ext4` でも良い筈だが、例では念の為に `ext2` (任意) としている。
 
-![OS-Install.MountPoint-md0](./images/Software-RAID.OS-Install.MountPoint-md0.png)
+![OS-Install.MountPoint-md0](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-Install.MountPoint-md0.png)
 
 - Mount Point(LVM)
 
 作成した `/dev/md1` を LVM の物理ボリュームとして割り当てる。
 
-![OS-Install.MountPoint-md0](./images/Software-RAID.OS-Install.MountPoint-md1.png)
+![OS-Install.MountPoint-md0](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-Install.MountPoint-md1.png)
 
 **Configure the Logical Volume Manager** を選択し、 `/` と `/home` を割り当てる。
 
-![OS-Install.Configure-LVM](./images/Software-RAID.OS-Install.Configure-LVM.png)
+![OS-Install.Configure-LVM](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-Install.Configure-LVM.png)
 
 **Finish partitioning and write changes to disk** を選択する。
 
-![OS-Install.FinishPartitioning](./images/Software-RAID.OS-Install.FinishPartitioning.png)
+![OS-Install.FinishPartitioning](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-Install.FinishPartitioning.png)
 
 ## OS 再インストール時
 
@@ -136,15 +136,15 @@ total 4
 #### RAIDメタデータの削除
 
 - Ubuntu インストールメディアから起動し **Rescue a broken system** を選択  
-![Rescue-a-broken-system](./images/Software-RAID.OS-ReInstall.Rescue-a-broken-system.png)
+![Rescue-a-broken-system](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Rescue-a-broken-system.png)
 - 使用するファイルシステムは **Do not use a root file system** を選択  
-![Do-not-use-a-root-file-system](./images/Software-RAID.OS-ReInstall.Do-not-use-a-root-file-system.png)
+![Do-not-use-a-root-file-system](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Do-not-use-a-root-file-system.png)
 - Rescue mode の **Execute a shell in the installer enviroment** を選択  
-![Execute-a-shell-in-the-installer-enviroment](./images/Software-RAID.OS-ReInstall.Execute-a-shell-in-the-installer-enviroment.png)
+![Execute-a-shell-in-the-installer-enviroment](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Execute-a-shell-in-the-installer-enviroment.png)
 - **Continue** を選択すると Shell が立ち上がる  
-![No-file-Executeing-a-shell.png](./images/Software-RAID.OS-ReInstall.No-file-Executeing-a-shell.png)
+![No-file-Executeing-a-shell.png](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.No-file-Executeing-a-shell.png)
 - 起動した Shell で以下のコマンドを実行  
-![Rescue-mode-Shell](./images/Software-RAID.OS-ReInstall.Rescue-mode-Shell.png)
+![Rescue-mode-Shell](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Rescue-mode-Shell.png)
 - RAIDメタデータの削除
   - LVM の停止  
   LVM を停止せずに RAID アレイを停止しようとすると `mdadm: Cannot get exclusive access to /dev/md<num>:Perhaps a running process, mounted filesystem or active volume group?` と使用中であるエラーメッセージが表示される。
@@ -218,47 +218,47 @@ total 4
 
 - 必要に応じて Rescue mode にて起動後に片側の Disk(/dev/vda)のパーティション設定を `fdisk` コマンド等で実施すること
 - **Manual** を選択する  
-![OS-ReInstall.Partition-Manual](./images/Software-RAID.OS-ReInstall.Partition-Manual.png)
+![OS-ReInstall.Partition-Manual](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Partition-Manual.png)
 - 片側の Disk(/dev/vda5)を `/boot` として指定  
-![](./images/Software-RAID.OS-ReInstall.Partition-vda5.png)  
-![](./images/Software-RAID.OS-ReInstall.Partition-vda5-boot.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Partition-vda5.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Partition-vda5-boot.png)  
 - 片側の Disk(/dev/vda7)を LVM の `PV` として指定  
-![](./images/Software-RAID.OS-ReInstall.Partition-vda7.png)  
-![](./images/Software-RAID.OS-ReInstall.Partition-vda7-lvm.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Partition-vda7.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Partition-vda7-lvm.png)  
 - **Configure the Logical Volume Manager** を選択  
-![](./images/Software-RAID.OS-ReInstall.Partition-Configure-the-LVM.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Partition-Configure-the-LVM.png)  
 - **VG** を作成  
-![](./images/Software-RAID.OS-ReInstall.Partition-Create-VG.png)  
-![](./images/Software-RAID.OS-ReInstall.Partition-VG-Name.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Partition-Create-VG.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Partition-VG-Name.png)  
 - `PV` として指定した片側の Disk(/dev/vda7)を選択  
-![](./images/Software-RAID.OS-ReInstall.Partition-Select-PV.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Partition-Select-PV.png)  
 - **LV(/)** を作成  
-![](./images/Software-RAID.OS-ReInstall.Partition-Create-LV00.png)  
-![](./images/Software-RAID.OS-ReInstall.Partition-Select-VG00-LV00.png)  
-![](./images/Software-RAID.OS-ReInstall.Partition-LV-Name-LV00.png)  
-![](./images/Software-RAID.OS-ReInstall.Partition-LV-Size-LV00.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Partition-Create-LV00.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Partition-Select-VG00-LV00.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Partition-LV-Name-LV00.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Partition-LV-Size-LV00.png)  
 - **LV(/home)** を作成  
-![](./images/Software-RAID.OS-ReInstall.Partition-Create-LV01.png)  
-![](./images/Software-RAID.OS-ReInstall.Partition-Select-VG00-LV01.png)  
-![](./images/Software-RAID.OS-ReInstall.Partition-LV-Name-LV01.png)  
-![](./images/Software-RAID.OS-ReInstall.Partition-LV-Size-LV01.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Partition-Create-LV01.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Partition-Select-VG00-LV01.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Partition-LV-Name-LV01.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Partition-LV-Size-LV01.png)  
 - **LV** の確定  
-![](./images/Software-RAID.OS-ReInstall.Partition-LVM-Configration-Finish.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Partition-LVM-Configration-Finish.png)  
 - **File System(/)** を作成  
-![](./images/Software-RAID.OS-ReInstall.Partition-Select-VG00-LV00-root.png)  
-![](./images/Software-RAID.OS-ReInstall.Partition-Setup-VG00-LV00-root.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Partition-Select-VG00-LV00-root.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Partition-Setup-VG00-LV00-root.png)  
 - **File System(/home)** を作成  
-![](./images/Software-RAID.OS-ReInstall.Partition-Select-VG00-LV01-home.png)  
-![](./images/Software-RAID.OS-ReInstall.Partition-Setup-VG00-LV01-home.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Partition-Select-VG00-LV01-home.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Partition-Setup-VG00-LV01-home.png)  
 - **File System** の確定  
-![](./images/Software-RAID.OS-ReInstall.Partition-Finish-and-Write.png)  
-![](./images/Software-RAID.OS-ReInstall.Partition-Finish-and-Write-Continue.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Partition-Finish-and-Write.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Partition-Finish-and-Write-Continue.png)  
 - **GRUB** インストール  
-![](./images/Software-RAID.OS-ReInstall.Install-the-GRUB.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Install-the-GRUB.png)  
 - `/dev/vda` を選択する
-![](./images/Software-RAID.OS-ReInstall.Install-the-GRUB-vda.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Install-the-GRUB-vda.png)  
 - **OS 再インストール** の終了確認  
-![](./images/Software-RAID.OS-ReInstall.Finish-the-Instllation.png)  
+![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Finish-the-Instllation.png)  
 
 ### OS 再インストール後作業
 
