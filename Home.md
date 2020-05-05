@@ -4,4 +4,4 @@
 
 ### Ubuntu 18.04
 
-- [Software RAID](./Operation-Manual/Ubuntu1804/Software-RAID.md)
+- [Software RAID](./Software-RAID_ubu1804)
