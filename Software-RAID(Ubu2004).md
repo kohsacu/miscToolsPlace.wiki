@@ -138,7 +138,7 @@ $ ls -l /boot/initrd.img-$(uname -r)
 
 ### OS 再インストール後作業
 
-[OS 再インストール後作業](./Software-RAID(ubu1804)#OS 再インストール後作業) を実施する。
+[OS 再インストール後作業](./Software-RAID(ubu1804)#os-再インストール後作業) を実施する。
 
 ## 付録
 
