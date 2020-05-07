@@ -145,7 +145,6 @@ total 4
 ![No-file-Executeing-a-shell.png](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.No-file-Executeing-a-shell.png)
 - 起動した Shell で以下のコマンドを実行  
 ![Rescue-mode-Shell](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Rescue-mode-Shell.png)
-- RAIDメタデータの削除
   - LVM の停止  
   LVM を停止せずに RAID アレイを停止しようとすると `mdadm: Cannot get exclusive access to /dev/md<num>:Perhaps a running process, mounted filesystem or active volume group?` と使用中であるエラーメッセージが表示される。
     ```bash
@@ -166,47 +165,49 @@ total 4
     # mdadm --zero-superblock /dev/vd[ab]5
     # mdadm --zero-superblock /dev/vd[ab]7
     ```
-
-- VG(Volume Group)名の変更(オプション)
-
-  OS 再インストール時に指定する VG 名と `/dev/vdb` に残す VG 名が重複する場合は変更しておく。
-  ```bash
-  # mdadm --create /dev/md125 --verbose --level=1 --raid-devices=2 /dev/vdb7 missing
-  mdadm: Note: this array has metadata at the start and
-      may not be suitable as a boot device.  If you plan to
-      store '/boot' on this device please ensure that
-      your boot-loader understands md/v1.x metadata, or use
-      --metadata=0.90
-  mdadm: size set to 15891456K
-  mdadm: automatically enabling write-intent bitmap on large array
-  Continue creating array? y
-  mdadm: Defaulting to version 1.2 metadata
-  mdadm: array /dev/md125 started.
-  ```
-  ```bash
-  # vgscan
-    Reading all physical volumes.  This may take a while...
-    Found volume group "vg00" using metadata type lvm2
+  - VG(Volume Group)名の変更(オプション)
+    OS 再インストール時に指定する VG 名と `/dev/vdb` に残す VG 名が重複する場合は変更しておく。
+    ```bash
+    # mdadm --create /dev/md125 --verbose --level=1 --raid-devices=2 /dev/vdb7 missing
+    mdadm: Note: this array has metadata at the start and
+        may not be suitable as a boot device.  If you plan to
+        store '/boot' on this device please ensure that
+        your boot-loader understands md/v1.x metadata, or use
+        --metadata=0.90
+    mdadm: size set to 15891456K
+    mdadm: automatically enabling write-intent bitmap on large array
+    Continue creating array? y
+    mdadm: Defaulting to version 1.2 metadata
+    mdadm: array /dev/md125 started.
+    ```
+    ```bash
+    # vgscan
+      Reading all physical volumes.  This may take a while...
+      Found volume group "vg00" using metadata type lvm2
+    
+    # vgrename vg00 vg00vdb
+      Volume group "vg00" successfully renamed to "vg00vdb"
+    
+    # vgdisplay -C
+      VG       #PV #LV #SN Attr   VSize   VFree
+      vg00vdb    1   2   0 wz--n- 15.15g     0
   
-  # vgrename vg00 vg00vdb
-    Volume group "vg00" successfully renamed to "vg00vdb"
-  
-  # vgdisplay -C
-    VG       #PV #LV #SN Attr   VSize   VFree
-    vg00vdb    1   2   0 wz--n- 15.15g     0
-
-  # lvscan
-    inacctive          '/dev/vg00vdb/lv00'  [14.30 GiB] inherit
-    inacctive          '/dev/vg00vdb/lv01'  [868.00 MiB] inherit
-  ```
-  ```bash
-  # cat /proc/mdstat
-  # mdadm --misc --stop /dev/md125
-  ```
-  ```bash
-  # cat /proc/mdstat
-  # mdadm --zero-superblock /dev/vdb7
-  ```
+    # lvscan
+      inacctive          '/dev/vg00vdb/lv00'  [14.30 GiB] inherit
+      inacctive          '/dev/vg00vdb/lv01'  [868.00 MiB] inherit
+    ```
+    ```bash
+    # cat /proc/mdstat
+    # mdadm --misc --stop /dev/md125
+    ```
+    ```bash
+    # cat /proc/mdstat
+    # mdadm --zero-superblock /dev/vdb7
+    ```
+  - reboot
+    ```bash
+    # shutdown -r now
+    ```
 
 ### OS 再インストールの実施
 
@@ -255,7 +256,7 @@ total 4
 ![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Partition-Finish-and-Write-Continue.png)  
 - **GRUB** インストール  
 ![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Install-the-GRUB.png)  
-- `/dev/vda` を選択する
+- `/dev/vda` を選択する  
 ![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Install-the-GRUB-vda.png)  
 - **OS 再インストール** の終了確認  
 ![](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-ReInstall.Finish-the-Instllation.png)  
@@ -281,19 +282,19 @@ Filename                                Type            Size    Used    Priority
 /dev/vdb6                               partition       511996  0       -2
 /dev/vda6                               partition       511996  0       -3
 
-$ lsblk
+$ lsblk | grep -v ^loop
 NAME          MAJ:MIN RM  SIZE RO TYPE MOUNTPOINT
-sr0              11:0    1  921M  0 rom
-vda             252:0    0   16G  0 disk
-├─vda1        252:1    0    1K  0 part
+sr0              11:0    1 1024M  0 rom  
+vda             252:0    0   16G  0 disk 
+├─vda1        252:1    0    1K  0 part 
 ├─vda5        252:5    0  500M  0 part /boot
 ├─vda6        252:6    0  500M  0 part [SWAP]
-└─vda7        252:7    0 14.9G  0 part
+└─vda7        252:7    0 14.9G  0 part 
   ├─vg00-lv00 253:0    0   14G  0 lvm  /
-  └─vg00-lv01 253:1    0  968M  0 lvm  /home
-vdb             252:16   0   16G  0 disk
-├─vdb1        252:17   0    1K  0 part
-├─vdb5        252:21   0  500M  0 part
+  └─vg00-lv01 253:1    0  940M  0 lvm  /home
+vdb             252:16   0   16G  0 disk 
+├─vdb1        252:17   0    1K  0 part 
+├─vdb5        252:21   0  500M  0 part 
 ├─vdb6        252:22   0  500M  0 part [SWAP]
 └─vdb7        252:23   0 14.9G  0 part
 
@@ -307,7 +308,9 @@ $ ls -l ~/Work/TakeOver
 ls: cannot access '/home/ubuntu/Work/TakeOver': No such file or directory
 ```
 
-#### 引き継ぎたいファイルの退避【cp コマンド】
+#### 引き継ぎたいファイルの退避
+
+##### 引き継ぎたいファイルの退避【cp コマンド】
 
 旧ディスク(`/dev/vdb`)上に保存されている **引き継ぎたいファイル** を新ディスク(`/dev/vda`)へ退避します。
 
@@ -386,7 +389,7 @@ ls: cannot access '/home/ubuntu/Work/TakeOver': No such file or directory
   $ sudo cp -ipR /mnt/home/ubuntu/Work ~/
   ```
 
-#### 引き継ぎたいファイルの退避【パーティション単位】
+##### 引き継ぎたいファイルの退避【パーティション単位】
 
 recovery mode で起動し `dump / restore` コマンドからパーティション単位でファイルの退避を実施する。
 
@@ -712,10 +715,20 @@ recovery mode で起動し `dump / restore` コマンドからパーティショ
   ```bash
   $ sudo mdadm --create /dev/md0 \
   > --verbose --level=1 --raid-devices=2 /dev/vdb5 missing
+  (..snip..)
+  mdadm: size set to 510976K
+  Continue creating array? Y
+  mdadm: Defaulting to version 1.2 metadata
+  mdadm: array /dev/md0 started.
   $ sudo mdadm --create /dev/md1 \
   > --verbose --level=1 --raid-devices=2 /dev/vdb7 missing
+  (..snip..)
+  mdadm: size set to 15637440K
+  Continue creating array? Y
+  mdadm: Defaulting to version 1.2 metadata
+  mdadm: array /dev/md1 started.
   ```
-  MD デバイスが1本のディスクで構成されている事を確認します。
+  MD デバイスが1本のディスク(`[2/1] [_U]`)で構成されている事を確認します。
   ```bash
   $ cat /proc/mdstat
   Personalities : [linear] [multipath] [raid0] [raid1] [raid6] [raid5] [raid4] [raid10] 
@@ -742,10 +755,10 @@ recovery mode で起動し `dump / restore` コマンドからパーティショ
   vdb             252:16   0   16G  0 disk
   ├─vdb1        252:17   0    1K  0 part
   ├─vdb5        252:21   0  500M  0 part
-  │ └─md0         9:0    0  499M  0 raid1 
+  │ └─md0        9:0    0  499M  0 raid1        # <= 
   ├─vdb6        252:22   0  500M  0 part  [SWAP]
   └─vdb7        252:23   0 14.9G  0 part
-    └─md1         9:1    0 14.9G  0 raid1
+    └─md1         9:1    0 14.9G  0 raid1        # <=
   ```
   ```bash
   $ grep kernel: /var/log/syslog | grep " md"
@@ -791,8 +804,8 @@ recovery mode で起動し `dump / restore` コマンドからパーティショ
   total 12
   drwx------ 2 root root 12288 Mar 31 23:11 lost+found
   $ sudo rmdir ./lost+found
-  $ sudo /sbin/dump -0q -b 512 -f - /boot \
-  > | sudo /sbin/restore -r -b 512 -f -
+  $ sudo /sbin/dump -0q -b 512 -f - /boot | \
+  > sudo /sbin/restore -r -b 512 -f -
     DUMP: Date of this level 0 dump: Tue Mar 31 23:20:57 2020
     DUMP: Dumping /dev/vda5 (/boot) to standard output
     DUMP: Label: none
@@ -843,7 +856,6 @@ recovery mode で起動し `dump / restore` コマンドからパーティショ
   UUID=166f8d0f-0618-4347-b68f-997e6c4a4cdf /boot           ext4    defaults        0       2
   $ sudo sed -i 's/vda5/md0/' /etc/fstab
   $ sudo sed -i 's/166f8d0f-0618-4347-b68f-997e6c4a4cdf/ad741fe0-6893-4d96-823f-ee2af7dbb0ed/' /etc/fstab
-  $ sudo sed -i 's/sw       /sw,pri=10/' /etc/fstab
   $ diff -us ~/Work/config/etc/fstab_20200331T2133.orig /etc/fstab
    # <file system> <mount point>   <type>  <options>       <dump>  <pass>
    /dev/mapper/vg00-lv00 /               ext4    errors=remount-ro 0       1
@@ -852,15 +864,12 @@ recovery mode で起動し `dump / restore` コマンドからパーティショ
   +# /boot was on /dev/md0 during installation
   +UUID=ad741fe0-6893-4d96-823f-ee2af7dbb0ed /boot           ext4    defaults        0       2
    /dev/mapper/vg00-lv01 /home           ext4    defaults        0       2
-   # swap was on /dev/vda6 during installation
-  -UUID=a450b8a4-bd3b-432c-abab-ac2efffa78c8 none            swap    sw              0       0
-  +UUID=a450b8a4-bd3b-432c-abab-ac2efffa78c8 none            swap    sw,pri=10       0       0
-   # swap was on /dev/vdb6 during installation
-  -UUID=f1acb9ab-519b-4258-ac46-f5f9e7eef99a none            swap    sw              0       0
-  +UUID=f1acb9ab-519b-4258-ac46-f5f9e7eef99a none            swap    sw,pri=10       0       0
   ```
   ```bash
   $ sudo umount /boot
+  $ df -h /boot
+  Filesystem             Size  Used Avail Use% Mounted on
+  /dev/mapper/vg00-lv00   14G  5.5G  7.6G  43% /
   $ sudo mount /boot
   $ df -h /boot
   Filesystem      Size  Used Avail Use% Mounted on
@@ -882,13 +891,30 @@ recovery mode で起動し `dump / restore` コマンドからパーティショ
   grub-install: info: saving <122,0,512>.
   Installation finished. No error reported.
   ```
+- unsigned kernel image のインストール
+  BIOS(not EFI)環境 + Signed kernel image の組み合わせで md127 問題が発生する場合に実施する。  
+  なお、このタイミングで unsigned kernel image のインストールを実施した場合 `update-initramfs` コマンドの実施は不要である。
+  ```bash
+  $ apt-cache search $(uname -r)
+  $ dpkg -l | grep $(uname -r)
+  $ sudo apt-get install linux-image-unsigned-5.4.0-29-generic
+  $ dpkg -l | grep linux-
+  $ dpkg -l > ~/Work/logs/dpkg-l_$(hostname -s)_$(date +%Y%m%dT%H%M).out
+  ```
 - 新 `/boot` 用 `initrd.img` の作成
   ```bash
-  $ ls -l /boot/initrd.img-4.15.0-76-generic
+  $ ls -l /etc/initramfs-tools/conf.d/resume
+  ls: cannot access '/etc/initramfs-tools/conf.d/resume': No such file or directory
+  $ echo RESUME=$(blkid | grep TYPE=\"swap\" | head -n 1 | awk '{print $2}' | sed 's/\"//g') | \
+  > sudo tee /etc/initramfs-tools/conf.d/resume
+  RESUME=UUID=69052cd4-0656-4b9e-a738-966ad5318d7d
+  ```
+  ```bash
+  $ ls -l /boot/initrd.img-$(uname -r)
   -rw-r--r-- 1 root root 58193988 Mar 31 21:56 /boot/initrd.img-4.15.0-76-generic
   $ sudo update-initramfs -u -k 'all'
   update-initramfs: Generating /boot/initrd.img-4.15.0-76-generic
-  $ ls -l /boot/initrd.img-4.15.0-76-generic 
+  $ ls -l /boot/initrd.img-$(uname -r)
   -rw-r--r-- 1 root root 58195877 Mar 31 23:54 /boot/initrd.img-4.15.0-76-generic
   ```
 - 再起動
@@ -934,7 +960,7 @@ recovery mode で起動し `dump / restore` コマンドからパーティショ
   ```
 - LV を新 Disk(/dev/vdb)へ移行
   ```bash
-  $ sudo pvcreate /dev/md1 
+  $ sudo pvcreate /dev/md1
     Physical volume "/dev/md1" successfully created.
   $ sudo pvdisplay -C
     PV         VG   Fmt  Attr PSize   PFree 
@@ -994,7 +1020,7 @@ recovery mode で起動し `dump / restore` コマンドからパーティショ
     PE Size               4.00 MiB
     Total PE              3819
     Free PE               3819
-    Allocated PE          0
+    Allocated PE          0        # <=
     --- Physical volume ---
     PV Name               /dev/md1
     PE Size               4.00 MiB
@@ -1005,17 +1031,17 @@ recovery mode で起動し `dump / restore` コマンドからパーティショ
 - VG の縮小  
 旧 Disk 側(`/dev/vda7`)を VG から離脱させる。
   ```bash
-  $ sudo pvdisplay -C
-    PV         VG   Fmt  Attr PSize   PFree  
-    /dev/md1   vg00 lvm2 a--   14.91g      0 
-    /dev/vda7  vg00 lvm2 a--  <14.92g <14.92g
-  
   $ sudo vgreduce vg00 /dev/vda7
     Removed "/dev/vda7" from volume group "vg00"
   ```
 - PV の縮小  
 旧 Disk 側(`/dev/vda7`)を PV から離脱させる。
   ```bash
+  $ sudo pvdisplay -C
+    PV         VG   Fmt  Attr PSize  PFree 
+    /dev/md1   vg00 lvm2 a--  14.91g     0 
+    /dev/vda7       lvm2 ---  14.92g 14.92g
+
   $ sudo pvremove /dev/vda7
     Labels on physical volume "/dev/vda7" successfully wiped.
   
@@ -1058,7 +1084,7 @@ recovery mode で起動し `dump / restore` コマンドからパーティショ
   ```
 - `/dev/vda` 側のパーティションのタイプを `Linux raid autodetect(fd)` に設定
   ```bash
-  $ sudo fdisk /dev/vdab
+  $ sudo fdisk /dev/vda
   ```
   `/boot` 用パーティションのタイプを `Linux raid autodetect(fd)` に設定します。
   ```bash
@@ -1119,6 +1145,11 @@ recovery mode で起動し `dump / restore` コマンドからパーティショ
         510976 blocks super 1.2 [2/2] [UU]
   
   unused devices: <none>
+
+  $ sudo mdadm --detail /dev/md0 | grep "State :"
+               State : clean
+  $ sudo mdadm --detail /dev/md1 | grep "State :"
+               State : clean, degraded, recovering 
   ```
  
 #### GRUB インストール
@@ -1129,6 +1160,15 @@ recovery mode で起動し `dump / restore` コマンドからパーティショ
   $ sudo grub-install --boot-directory=/boot /dev/vda
   Installing for i386-pc platform.
   Installation finished. No error reported.
+  ```
+
+#### swap priority
+
+- `/dev/vda6` と `/dev/vdb6` に同じ値を指定します 
+  ```bash
+  $ sudo sed -i 's/sw       /sw,pri=10/' /etc/fstab
+  $ sudo swapoff -a
+  $ sudo swapon -a
   ```
 
 #### 動作確認
@@ -1177,3 +1217,19 @@ recovery mode で起動し `dump / restore` コマンドからパーティショ
   /dev/vdb6                               partition       511996  0       10
   /dev/vda6                               partition       511996  0       10
   ```
+
+#### 'Gave up waiting for suspend/resume device' 対策
+
+`/etc/initramfs-tools/conf.d/resume` ファイルが存在しない。または内容と実際の `swap` の UUID が食い違っている場合に発生する。
+```bash
+$ cat /etc/initramfs-tools/conf.d/resume
+cat: /etc/initramfs-tools/conf.d/resume: No such file or directory
+```
+```bash
+$ echo RESUME=$(blkid | grep TYPE=\"swap\" | head -n 1 | awk '{print $2}' | sed 's/\"//g') \
+> | sudo tee /etc/initramfs-tools/conf.d/resume
+RESUME=UUID=69052cd4-0656-4b9e-a738-966ad5318d7d
+```
+```bash
+$ sudo update-initramfs -u -k 'all'
+```
