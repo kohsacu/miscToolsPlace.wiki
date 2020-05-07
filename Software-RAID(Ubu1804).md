@@ -3,12 +3,12 @@
 ## はじめに
 
 - 動作確認環境は Ubuntu18.04
-```bash
-$ lsb_release -irc
-Distributor ID: Ubuntu
-Release:        18.04
-Codename:       bionic
-```
+  ```bash
+  $ lsb_release -irc
+  Distributor ID: Ubuntu
+  Release:        18.04
+  Codename:       bionic
+  ```
 
 ## シナリオ
 
@@ -27,52 +27,32 @@ Codename:       bionic
   - `/dev/md0` (/boot) 用として `/dev/vd{a,b}5`
   - `/dev/md1` (LVM) 用として `/dev/vd{a,b}7`
   - `swap` 用として別 Device に複数(`/dev/vd{a,b}6`)設定すると RAID0 の効果が有る
-- Mount Point を `/boot` `/` `/home` に分けない場合は Multiple Device は1つ(md0 のみ)として読み替える
-
+- Mount Point を `/boot` `/` `/home` に分けない場合は Multiple Device は1つ(md0 のみ)として読み替える  
 ![Software-RAID.configuration](./images/Operation-Manual/Ubuntu1804/Software-RAID.configuration.drawio.png)
 
 ## OS インストール時
 
-- ディスクのパーティショニング
-
-**手動** を選択する。
-
-![OS-Install.Partition-Manual](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-Install.Partition-Manual.png)
-
+- ディスクのパーティショニング  
+**手動** を選択する。  
+![OS-Install.Partition-Manual](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-Install.Partition-Manual.png)  
 2本の Disk のパーティションを同じ容量に切った後に **Configure softwate RAID** を選択する。  
-※例では仮想ディスクなので問題は無いが、物理ディスクの場合は故障後に入れ替えた HDD が誤差の範囲で小さい場合を考慮して末尾に 100MB 程度の未使用領域を残す事を推奨する。
-
-![OS-Install.Partition-Disks](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-Install.Partition-Disks.png)
-
-- Multiple Device の作成
-
-`/dev/vda5` と `/dev/vdb5` を選択し `/dev/md0` を作成する。
-
-![OS-Install.create-md0](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-Install.create-md0.png)
-
-`/dev/vda7` と `/dev/vdb7` を選択し `/dev/md1` を作成する。
-
-![OS-Install.create-md1](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-Install.create-md1.png)
-
-- Mount Point(/boot)
-
-作成した `/dev/md0` を `/boot` として割り当てる。今時は `ext4` でも良い筈だが、例では念の為に `ext2` (任意) としている。
-
-![OS-Install.MountPoint-md0](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-Install.MountPoint-md0.png)
-
-- Mount Point(LVM)
-
-作成した `/dev/md1` を LVM の物理ボリュームとして割り当てる。
-
-![OS-Install.MountPoint-md0](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-Install.MountPoint-md1.png)
-
-**Configure the Logical Volume Manager** を選択し、 `/` と `/home` を割り当てる。
-
-![OS-Install.Configure-LVM](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-Install.Configure-LVM.png)
-
-**Finish partitioning and write changes to disk** を選択する。
-
-![OS-Install.FinishPartitioning](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-Install.FinishPartitioning.png)
+※例では仮想ディスクなので問題は無いが、物理ディスクの場合は故障後に入れ替えた HDD が誤差の範囲で小さい場合を考慮して末尾に 100MB 程度の未使用領域を残す事を推奨する。  
+![OS-Install.Partition-Disks](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-Install.Partition-Disks.png)  
+- Multiple Device の作成  
+`/dev/vda5` と `/dev/vdb5` を選択し `/dev/md0` を作成する。  
+![OS-Install.create-md0](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-Install.create-md0.png)  
+`/dev/vda7` と `/dev/vdb7` を選択し `/dev/md1` を作成する。  
+![OS-Install.create-md1](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-Install.create-md1.png)  
+- Mount Point(/boot)  
+作成した `/dev/md0` を `/boot` として割り当てる。今時は `ext4` でも良い筈だが、例では念の為に `ext2` (任意) としている。  
+![OS-Install.MountPoint-md0](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-Install.MountPoint-md0.png)  
+- Mount Point(LVM)  
+作成した `/dev/md1` を LVM の物理ボリュームとして割り当てる。  
+![OS-Install.MountPoint-md0](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-Install.MountPoint-md1.png)  
+**Configure the Logical Volume Manager** を選択し、 `/` と `/home` を割り当てる。  
+![OS-Install.Configure-LVM](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-Install.Configure-LVM.png)  
+**Finish partitioning and write changes to disk** を選択する。  
+![OS-Install.FinishPartitioning](./images/Operation-Manual/Ubuntu1804/Software-RAID.OS-Install.FinishPartitioning.png)  
 
 ## OS 再インストール時
 
@@ -80,8 +60,7 @@ Codename:       bionic
 
 本ドキュメントでは以下を **引き継ぎたいファイル** として作成します。  
 実際に運用している環境ならば引き継ぎたいファイルは存在している筈なので、読み飛ばして下さい。  
-※外部メディアへの退避は別途検討して下さい
-
+※外部メディアへの退避は別途検討して下さい  
 ```bash
 $ mkdir -p ~/Work/TakeOver/etc
 
@@ -204,10 +183,10 @@ total 4
     # cat /proc/mdstat
     # mdadm --zero-superblock /dev/vdb7
     ```
-  - reboot
-    ```bash
-    # shutdown -r now
-    ```
+- reboot
+  ```bash
+  # shutdown -r now
+  ```
 
 ### OS 再インストールの実施
 
@@ -264,56 +243,55 @@ total 4
 ### OS 再インストール後作業
 
 - 状態確認
-```bash
-$ df -h
-Filesystem             Size  Used Avail Use% Mounted on
-udev                   966M     0  966M   0% /dev
-tmpfs                  200M  712K  199M   1% /run
-/dev/mapper/vg00-lv00   14G  1.8G   12G  14% /
-tmpfs                  997M     0  997M   0% /dev/shm
-tmpfs                  5.0M     0  5.0M   0% /run/lock
-tmpfs                  997M     0  997M   0% /sys/fs/cgroup
-/dev/mapper/vg00-lv01  937M  2.4M  870M   1% /home
-/dev/vda5              477M   77M  371M  18% /boot
-tmpfs                  200M     0  200M   0% /run/user/1000
-
-$ swapon -s
-Filename                                Type            Size    Used    Priority
-/dev/vdb6                               partition       511996  0       -2
-/dev/vda6                               partition       511996  0       -3
-
-$ lsblk | grep -v ^loop
-NAME          MAJ:MIN RM  SIZE RO TYPE MOUNTPOINT
-sr0              11:0    1 1024M  0 rom  
-vda             252:0    0   16G  0 disk 
-├─vda1        252:1    0    1K  0 part 
-├─vda5        252:5    0  500M  0 part /boot
-├─vda6        252:6    0  500M  0 part [SWAP]
-└─vda7        252:7    0 14.9G  0 part 
-  ├─vg00-lv00 253:0    0   14G  0 lvm  /
-  └─vg00-lv01 253:1    0  940M  0 lvm  /home
-vdb             252:16   0   16G  0 disk 
-├─vdb1        252:17   0    1K  0 part 
-├─vdb5        252:21   0  500M  0 part 
-├─vdb6        252:22   0  500M  0 part [SWAP]
-└─vdb7        252:23   0 14.9G  0 part
-
-$ cat /proc/mdstat
-Personalities : [linear] [multipath] [raid0] [raid1] [raid6] [raid5] [raid4] [raid10]
-unused devices: <none>
-```
+  ```bash
+  $ df -h
+  Filesystem             Size  Used Avail Use% Mounted on
+  udev                   966M     0  966M   0% /dev
+  tmpfs                  200M  712K  199M   1% /run
+  /dev/mapper/vg00-lv00   14G  1.8G   12G  14% /
+  tmpfs                  997M     0  997M   0% /dev/shm
+  tmpfs                  5.0M     0  5.0M   0% /run/lock
+  tmpfs                  997M     0  997M   0% /sys/fs/cgroup
+  /dev/mapper/vg00-lv01  937M  2.4M  870M   1% /home
+  /dev/vda5              477M   77M  371M  18% /boot
+  tmpfs                  200M     0  200M   0% /run/user/1000
+  
+  $ swapon -s
+  Filename                                Type            Size    Used    Priority
+  /dev/vdb6                               partition       511996  0       -2
+  /dev/vda6                               partition       511996  0       -3
+  
+  $ lsblk | grep -v ^loop
+  NAME          MAJ:MIN RM  SIZE RO TYPE MOUNTPOINT
+  sr0              11:0    1 1024M  0 rom  
+  vda             252:0    0   16G  0 disk 
+  ├─vda1        252:1    0    1K  0 part 
+  ├─vda5        252:5    0  500M  0 part /boot
+  ├─vda6        252:6    0  500M  0 part [SWAP]
+  └─vda7        252:7    0 14.9G  0 part 
+    ├─vg00-lv00 253:0    0   14G  0 lvm  /
+    └─vg00-lv01 253:1    0  940M  0 lvm  /home
+  vdb             252:16   0   16G  0 disk 
+  ├─vdb1        252:17   0    1K  0 part 
+  ├─vdb5        252:21   0  500M  0 part 
+  ├─vdb6        252:22   0  500M  0 part [SWAP]
+  └─vdb7        252:23   0 14.9G  0 part
+  
+  $ cat /proc/mdstat
+  Personalities : [linear] [multipath] [raid0] [raid1] [raid6] [raid5] [raid4] [raid10]
+  unused devices: <none>
+  ```
 - 引き継ぎたいファイルが存在していないこと
-```bash
-$ ls -l ~/Work/TakeOver
-ls: cannot access '/home/ubuntu/Work/TakeOver': No such file or directory
-```
+  ```bash
+  $ ls -l ~/Work/TakeOver
+  ls: cannot access '/home/ubuntu/Work/TakeOver': No such file or directory
+  ```
 
 #### 引き継ぎたいファイルの退避
 
 ##### 引き継ぎたいファイルの退避【cp コマンド】
 
-旧ディスク(`/dev/vdb`)上に保存されている **引き継ぎたいファイル** を新ディスク(`/dev/vda`)へ退避します。
-
+旧ディスク(`/dev/vdb`)上に保存されている **引き継ぎたいファイル** を新ディスク(`/dev/vda`)へ退避します。  
 - 旧ディスクのみで縮退構成の RAID1 デバイスを作成
   ```bash
   $ sudo fdisk -l /dev/vdb
@@ -391,8 +369,7 @@ ls: cannot access '/home/ubuntu/Work/TakeOver': No such file or directory
 
 ##### 引き継ぎたいファイルの退避【パーティション単位】
 
-recovery mode で起動し `dump / restore` コマンドからパーティション単位でファイルの退避を実施する。
-
+recovery mode で起動し `dump / restore` コマンドからパーティション単位でファイルの退避を実施する。  
 - `dump / restore` コマンドのインストール
   ```bash
   $ apt-cache policy dump
@@ -535,11 +512,8 @@ recovery mode で起動し `dump / restore` コマンドからパーティショ
 
 #### 旧ディスクのパーティション
 
-- 旧ディスク => 新ディスクへのファイルの退避後に実施
-- 本章を実施すると旧ディスクの内容は消去されます
-
-旧ディスクを新ディスクと同様に切り直す。
-
+旧ディスク => 新ディスクへのファイルの退避後に実施します。  
+※本章を実施すると旧ディスクの内容は消去されます  
 - LV の停止
   ```bash
   $ sudo lvscan
@@ -711,7 +685,7 @@ recovery mode で起動し `dump / restore` コマンドからパーティショ
 #### 旧ディスクの Multiple Devices 化
 
 - 旧ディスクのみで縮退構成の RAID1 デバイスを作成  
-  `/boot` 用と `LVM PV` 用の MD デバイスを作成します。
+  `/boot` 用と `LVM PV` 用の MD デバイスを作成します。  
   ```bash
   $ sudo mdadm --create /dev/md0 \
   > --verbose --level=1 --raid-devices=2 /dev/vdb5 missing
@@ -923,8 +897,8 @@ recovery mode で起動し `dump / restore` コマンドからパーティショ
   $ sudo shutdown -r now
   ```
 - 新 `/boot` から起動  
-**BIOS** レベルで新 `/boot` 側 Disk(/dev/vdb) から起動する様に設定する。旧 Disk から起動すると `update-initramfs` が効いていないので md127 問題が発生する。  
-※KVM なら `F12` 押下で一時的に変更出来る
+**BIOS** レベルで新 `/boot` 側 Disk(/dev/md = /dev/vdb) から起動する様に設定する。旧 `/boot` 側 Disk(`/dev/vda`) から起動すると `update-initramfs` が効いていないので md127 問題が発生する。  
+※**libvirt** なら `F12` 押下で一時的に変更出来る  
 - 起動後の確認
   ```bash
   $ cat /proc/mdstat 
@@ -1218,9 +1192,40 @@ recovery mode で起動し `dump / restore` コマンドからパーティショ
   /dev/vda6                               partition       511996  0       10
   ```
 
-#### 'Gave up waiting for suspend/resume device' 対策
+## Options
 
-`/etc/initramfs-tools/conf.d/resume` ファイルが存在しない。または内容と実際の `swap` の UUID が食い違っている場合に発生する。
+### Example Backup Operation
+
+- env
+  ```bash
+  $ IAM=$(whoami)
+  ```
+- command
+  ```bash
+  $ sudo mkdir -p /home/Backup/Ubuntu16.04LTS/home/${IAM}
+  $ sudo chown ${IAM}. /home/Backup/Ubuntu16.04LTS/home/${IAM}
+  ```
+  ```bash
+  $ time for TARGET in .config .gnupg .mozilla .ssh .sylpheed-2.0 .vscode; do
+  >   sudo tar -C ${HOME} -zcpf /home/Backup/Ubuntu16.04LTS/home/${IAM}/${TARGET}_$(hostname -s)_$(date +%Y%m%d).tar.gz ${TARGET}/;
+  >   LC_ALL=C ls -ld /home/Backup/Ubuntu16.04LTS/home/${IAM}/${TARGET}_$(hostname -s)_$(date +%Y%m%d).tar.gz ${HOME}/${TARGET}/;
+  > done
+  ```
+  ```bash
+  $ cd ~/
+  $ cp -ip .gitconfig .nvidia-settings-rc mbox \
+  > /home/Backup/Ubuntu16.04LTS/home/${IAM}/
+  ```
+- get hash
+  ```bash
+  $ cd /home/Backup/Ubuntu16.04LTS/home/${IAM}
+  $ sha256sum $(find . -type f) | sudo tee ../backup-files_$(hostname -s)_$(date +%Y%m%d).sha256sum
+  $ LC_ALL=C sha256sum -c ../backup-files_$(hostname -s)_$(date +%Y%m%d).sha256sum
+  ```
+
+### 'Gave up waiting for suspend/resume device' 対策
+
+`/etc/initramfs-tools/conf.d/resume` ファイルが存在しない。または内容と実際の `swap` の UUID が食い違っている場合に発生する。  
 ```bash
 $ cat /etc/initramfs-tools/conf.d/resume
 cat: /etc/initramfs-tools/conf.d/resume: No such file or directory
