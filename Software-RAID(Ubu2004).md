@@ -54,7 +54,7 @@
     `/` と `/home` の領域を作成する。
     ```bash
     ~ # pvcreate /dev/vda7
-    ~ # gvcreate vg00 /dev/vda7
+    ~ # vgcreate vg00 /dev/vda7
     ~ # lvcreate --size  14G --name lv00 vg00
     ~ # lvcreate --size 940M --name lv01 vg00
     ```
