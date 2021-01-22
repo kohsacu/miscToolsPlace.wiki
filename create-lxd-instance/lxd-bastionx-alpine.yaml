@@ -1,0 +1,17 @@
+#cloud-config
+packages:
+  - openrc
+  - openssh
+  - shadow
+
+users:
+  - name: alpine
+    groups: alpine
+    shell: /bin/ash
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH+Y6UjBvQ12GNZhmQDhCn+POoWjUgXqmUdazBIfeXAG bastion@docker-container.local
+chpasswd:
+  list: |
+    alpine:login_secret
+  expire: False
+name
